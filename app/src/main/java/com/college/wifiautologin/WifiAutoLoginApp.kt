@@ -5,7 +5,6 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
-import android.net.NetworkRequest
 import java.util.concurrent.Executors
 
 class WifiAutoLoginApp : Application() {
@@ -20,28 +19,10 @@ class WifiAutoLoginApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        registerWifiCallback()
-    }
-
-    private fun registerWifiCallback() {
-        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val request = NetworkRequest.Builder()
-            .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
-            .build()
-
-        cm.registerNetworkCallback(request, object : ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(network: Network) {
-                val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                val autoLogin = prefs.getBoolean(KEY_AUTO_LOGIN, true)
-                if (!autoLogin) return
-
-                val username = prefs.getString(KEY_USERNAME, "").orEmpty()
-                val password = prefs.getString(KEY_PASSWORD, "").orEmpty()
-                if (username.isBlank() || password.isBlank()) return
-
-                attemptLogin(username, password, network)
-            }
-        })
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (prefs.getBoolean(KEY_AUTO_LOGIN, true)) {
+            WifiAutoLoginService.start(this)
+        }
     }
 
     fun attemptLoginNow(onComplete: ((WifiPortalClient.LoginResult) -> Unit)? = null) {
@@ -52,7 +33,7 @@ class WifiAutoLoginApp : Application() {
         attemptLogin(username, password, wifiNetwork, onComplete)
     }
 
-    private fun attemptLogin(
+    fun attemptLogin(
         username: String,
         password: String,
         wifiNetwork: Network?,
