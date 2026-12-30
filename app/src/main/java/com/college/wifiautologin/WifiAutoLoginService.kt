@@ -84,7 +84,7 @@ class WifiAutoLoginService : Service() {
             val channel = NotificationChannel(
                 CHANNEL_ID,
                 "Wi-Fi Auto Login",
-                NotificationManager.IMPORTANCE_LOW
+                NotificationManager.IMPORTANCE_MIN
             ).apply {
                 description = "Keeps college Wi-Fi auto-login active in the background"
             }
