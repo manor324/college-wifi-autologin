@@ -66,5 +66,6 @@ class WifiAutoLoginApp : Application() {
         const val KEY_USERNAME = "username"
         const val KEY_PASSWORD = "password"
         const val KEY_AUTO_LOGIN = "auto_login"
+        const val KEY_COLLEGE_HOURS_ONLY = "college_hours_only"
     }
 }

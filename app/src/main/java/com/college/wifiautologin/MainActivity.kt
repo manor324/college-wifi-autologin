@@ -2,9 +2,13 @@ package com.college.wifiautologin
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -30,9 +34,20 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            if (!pm.isIgnoringBatteryOptimizations(packageName)) {
+                val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                    data = Uri.parse("package:$packageName")
+                }
+                startActivity(intent)
+            }
+        }
+
         val usernameInput = findViewById<TextInputEditText>(R.id.usernameInput)
         val passwordInput = findViewById<TextInputEditText>(R.id.passwordInput)
         val autoLoginSwitch = findViewById<MaterialSwitch>(R.id.autoLoginSwitch)
+        val collegeHoursSwitch = findViewById<MaterialSwitch>(R.id.collegeHoursSwitch)
         val saveButton = findViewById<MaterialButton>(R.id.saveButton)
         val connectNowButton = findViewById<MaterialButton>(R.id.connectNowButton)
         val statusText = findViewById<TextView>(R.id.statusText)
@@ -41,6 +56,7 @@ class MainActivity : AppCompatActivity() {
         usernameInput.setText(prefs.getString(WifiAutoLoginApp.KEY_USERNAME, ""))
         passwordInput.setText(prefs.getString(WifiAutoLoginApp.KEY_PASSWORD, ""))
         autoLoginSwitch.isChecked = prefs.getBoolean(WifiAutoLoginApp.KEY_AUTO_LOGIN, true)
+        collegeHoursSwitch.isChecked = prefs.getBoolean(WifiAutoLoginApp.KEY_COLLEGE_HOURS_ONLY, true)
 
         val app = application as WifiAutoLoginApp
         statusText.text = "Status: ${app.lastStatus}"
@@ -52,10 +68,12 @@ class MainActivity : AppCompatActivity() {
 
         saveButton.setOnClickListener {
             val autoLogin = autoLoginSwitch.isChecked
+            val collegeHoursOnly = collegeHoursSwitch.isChecked
             prefs.edit()
                 .putString(WifiAutoLoginApp.KEY_USERNAME, usernameInput.text?.toString()?.trim().orEmpty())
                 .putString(WifiAutoLoginApp.KEY_PASSWORD, passwordInput.text?.toString().orEmpty())
                 .putBoolean(WifiAutoLoginApp.KEY_AUTO_LOGIN, autoLogin)
+                .putBoolean(WifiAutoLoginApp.KEY_COLLEGE_HOURS_ONLY, collegeHoursOnly)
                 .apply()
 
             if (autoLogin) {

@@ -60,6 +60,14 @@
             android:checked="true"
             android:text="Auto-login when Wi-Fi connects" />
 
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/collegeHoursSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:checked="true"
+            android:text="Only during college hours (8 AM – 7 PM)" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/saveButton"
             android:layout_width="match_parent"

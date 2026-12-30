@@ -58,6 +58,14 @@ class WifiAutoLoginService : Service() {
                 val prefs = getSharedPreferences(WifiAutoLoginApp.PREFS_NAME, Context.MODE_PRIVATE)
                 if (!prefs.getBoolean(WifiAutoLoginApp.KEY_AUTO_LOGIN, true)) return
 
+                if (prefs.getBoolean(WifiAutoLoginApp.KEY_COLLEGE_HOURS_ONLY, true)) {
+                    val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+                    if (hour < 8 || hour >= 19) {
+                        updateNotification("Paused outside college hours (8 AM – 7 PM)")
+                        return
+                    }
+                }
+
                 val username = prefs.getString(WifiAutoLoginApp.KEY_USERNAME, "").orEmpty()
                 val password = prefs.getString(WifiAutoLoginApp.KEY_PASSWORD, "").orEmpty()
                 if (username.isBlank() || password.isBlank()) return
