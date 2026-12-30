@@ -93,7 +93,7 @@ class WifiAutoLoginService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_wifi)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("College Wi-Fi Auto Login")
             .setContentText(text)
             .setContentIntent(openAppIntent)
